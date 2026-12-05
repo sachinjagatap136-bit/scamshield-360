@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -13,7 +14,19 @@ DATA_DIR = BASE_DIR / "data"
 EVIDENCE_DIR = DATA_DIR / "evidence"
 DB_PATH = DATA_DIR / "scamshield.db"
 
-DEFAULT_GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
+
+def _read_st_secret(name: str) -> str:
+    """Read a secret from st.secrets if running inside Streamlit without crashing locally."""
+    try:
+        import streamlit as st
+
+        val = st.secrets.get(name, "")
+        return str(val).strip() if val else ""
+    except Exception:
+        return ""
+
+
+DEFAULT_GEMINI_MODEL = os.getenv("GEMINI_MODEL") or _read_st_secret("GEMINI_MODEL") or "gemini-3.5-flash"
 
 OFFICIAL_RESOURCES = {
     "helpline": "1930",
@@ -40,16 +53,26 @@ NAV_ITEMS = [
 
 
 def ensure_directories() -> None:
-    """Create local data and evidence directories if missing."""
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    """Create local data and evidence directories if missing, falling back to temp if read-only."""
+    global DATA_DIR, EVIDENCE_DIR, DB_PATH
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        DATA_DIR = Path(tempfile.gettempdir()) / "scamshield_360_data"
+        EVIDENCE_DIR = DATA_DIR / "evidence"
+        DB_PATH = DATA_DIR / "scamshield.db"
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def get_gemini_api_key(session_override: str | None = None) -> str:
-    """Resolve Gemini API key from session override or environment variables."""
+    """Resolve Gemini API key from session override, environment variables, or Streamlit Secrets."""
     if session_override and session_override.strip():
         return session_override.strip()
     return (
         os.getenv("GEMINI_API_KEY", "").strip()
         or os.getenv("GOOGLE_API_KEY", "").strip()
+        or _read_st_secret("GEMINI_API_KEY")
+        or _read_st_secret("GOOGLE_API_KEY")
     )

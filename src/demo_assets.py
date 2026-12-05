@@ -143,9 +143,14 @@ def generate_demo_scam_screenshot() -> bytes:
         font_reg = ImageFont.truetype("arial.ttf", 19)
         font_small = ImageFont.truetype("arial.ttf", 15)
     except OSError:
-        font_bold = ImageFont.load_default()
-        font_reg = ImageFont.load_default()
-        font_small = ImageFont.load_default()
+        try:
+            font_bold = ImageFont.load_default(size=22)
+            font_reg = ImageFont.load_default(size=19)
+            font_small = ImageFont.load_default(size=15)
+        except TypeError:
+            font_bold = ImageFont.load_default()
+            font_reg = ImageFont.load_default()
+            font_small = ImageFont.load_default()
 
     # Header bar
     draw.rectangle([0, 0, width, 92], fill=(31, 44, 52))

@@ -32,8 +32,6 @@ paddingTop = "1rem"
 paddingBottom = "1.5rem"
 
 [server]
-headless = true
-enableCORS = false
 maxUploadSize = 25
 
 [browser]

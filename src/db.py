@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+import tempfile
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -26,8 +27,13 @@ def _utc_now_iso() -> str:
 def get_connection(db_path: Path | None = None) -> Iterator[sqlite3.Connection]:
     ensure_directories()
     target = db_path or DB_PATH
-    target.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(target), check_same_thread=False)
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(target), check_same_thread=False)
+    except (OSError, sqlite3.OperationalError):
+        fallback_dir = Path(tempfile.gettempdir()) / "scamshield_360_data"
+        fallback_dir.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(fallback_dir / "scamshield.db"), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     try:
         yield conn
@@ -300,7 +306,11 @@ def save_evidence(
 ) -> int:
     """Save an evidence item (and optional file bytes) with SHA-256 hash."""
     target_dir = evidence_dir or EVIDENCE_DIR
-    target_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        target_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        target_dir = Path(tempfile.gettempdir()) / "scamshield_360_data" / "evidence"
+        target_dir.mkdir(parents=True, exist_ok=True)
 
     stored_path = ""
     sha256_hash = ""

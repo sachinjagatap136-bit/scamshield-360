@@ -1,0 +1,40 @@
+[theme]
+base = "dark"
+primaryColor = "#0284C7"
+backgroundColor = "#030816"
+secondaryBackgroundColor = "#0A142B"
+textColor = "#F8FAFC"
+linkColor = "#38BDF8"
+borderColor = "#1B3358"
+codeTextColor = "#67E8F9"
+codeBackgroundColor = "#071024"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "'Space Grotesk':https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseRadius = "12px"
+buttonRadius = "10px"
+paddingTop = "1.25rem"
+paddingBottom = "2.5rem"
+showWidgetBorder = true
+showSidebarBorder = true
+chartCategoricalColors = ["#06B6D4", "#3B82F6", "#EF4444", "#F97316", "#22C55E", "#8B5CF6", "#64748B"]
+
+[theme.sidebar]
+backgroundColor = "#040A1C"
+secondaryBackgroundColor = "#0B1733"
+textColor = "#F1F5F9"
+codeTextColor = "#67E8F9"
+codeBackgroundColor = "#081229"
+borderColor = "#172E54"
+primaryColor = "#0284C7"
+linkColor = "#38BDF8"
+paddingTop = "1rem"
+paddingBottom = "1.5rem"
+
+[server]
+headless = true
+enableCORS = false
+maxUploadSize = 25
+
+[browser]
+gatherUsageStats = false
